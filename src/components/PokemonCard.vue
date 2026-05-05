@@ -1,7 +1,6 @@
 <template>
   <div
     class="relative w-full h-[550px] perspective-1000 cursor-pointer group"
-    @click="toggleFlip"
   >
     <div
       class="w-full h-full duration-700 transform-style-3d transition-transform shadow-2xl rounded-3xl"
@@ -9,11 +8,13 @@
     >
       <!-- Front Side -->
       <div
-        class="absolute w-full h-full backface-hidden rounded-3xl flex flex-col p-6 border border-white/5 overflow-hidden bg-[#121212]"
+        class="absolute w-full h-full backface-hidden rounded-3xl flex flex-col p-6 border border-white/5 overflow-hidden bg-[#121212] holo-foil"
+        :class="{ 'pointer-events-none': isFlipped }"
+        @click="toggleFlip"
       >
         <!-- Top bar: ID only -->
         <div class="flex justify-end items-center z-10 mb-2">
-          <span class="text-white/50 font-bold tracking-widest text-lg">#{{ formatId(pokemon.id) }}</span>
+          <span class="font-bold tracking-widest text-lg bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500 bg-clip-text text-transparent drop-shadow-sm">#{{ formatId(pokemon.id) }}</span>
         </div>
 
         <!-- Glow Effect behind Pokemon -->
@@ -23,7 +24,7 @@
         ></div>
 
         <!-- Image -->
-        <div class="flex-grow flex items-center justify-center z-10 mt-6 mb-4">
+        <div class="flex-grow flex items-center justify-center z-10 mt-6 mb-4 floating-pokemon">
           <img
             v-if="pokemon.sprites.other['official-artwork'].front_default"
             :src="pokemon.sprites.other['official-artwork'].front_default"
@@ -62,28 +63,32 @@
       <!-- Back Side (Details & Tabs) -->
       <div
         class="absolute w-full h-full backface-hidden rounded-3xl rotate-y-180 flex flex-col p-6 bg-[#121212] border border-white/5 overflow-hidden"
+        :class="{ 'pointer-events-none': !isFlipped }"
       >
         <div class="flex justify-between items-center mb-4">
+          <button @click="toggleFlip" class="text-gray-400 hover:text-white transition-colors cursor-pointer p-1 rounded-lg hover:bg-white/10" title="Volver">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          </button>
           <span class="text-white/80 font-bold tracking-widest text-sm capitalize">{{ pokemon.name }}</span>
-          <span class="text-gray-400 font-bold text-sm">#{{ formatId(pokemon.id) }}</span>
+          <span class="font-bold text-sm bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500 bg-clip-text text-transparent">#{{ formatId(pokemon.id) }}</span>
         </div>
 
-        <div class="flex-grow flex flex-col gap-4">
+        <div class="flex-grow flex flex-col gap-4 relative z-30">
           <!-- Navigation Tabs -->
-          <div class="flex justify-between border-b border-white/10 pb-2 mb-2">
+          <div class="flex justify-between border-b border-white/10 pb-2 mb-2 relative z-50 pointer-events-auto">
             <button 
-              @click.stop="activeTab = 'stats'"
-              class="text-sm font-bold pb-2 transition-colors duration-200"
+              @click.prevent.stop="activeTab = 'stats'"
+              class="text-sm font-bold pb-2 transition-colors duration-200 relative z-50 cursor-pointer"
               :class="activeTab === 'stats' ? 'text-white border-b-2 border-white' : 'text-gray-500 hover:text-gray-300'"
             >Stats</button>
             <button 
-              @click.stop="activeTab = 'evolutions'"
-              class="text-sm font-bold pb-2 transition-colors duration-200"
+              @click.prevent.stop="activeTab = 'evolutions'"
+              class="text-sm font-bold pb-2 transition-colors duration-200 relative z-50 cursor-pointer"
               :class="activeTab === 'evolutions' ? 'text-white border-b-2 border-white' : 'text-gray-500 hover:text-gray-300'"
             >Evolutions</button>
             <button 
-              @click.stop="activeTab = 'moves'"
-              class="text-sm font-bold pb-2 transition-colors duration-200"
+              @click.prevent.stop="activeTab = 'moves'"
+              class="text-sm font-bold pb-2 transition-colors duration-200 relative z-50 cursor-pointer"
               :class="activeTab === 'moves' ? 'text-white border-b-2 border-white' : 'text-gray-500 hover:text-gray-300'"
             >Moves</button>
           </div>
@@ -96,9 +101,9 @@
               <!-- Stat Bar -->
               <div class="flex-grow h-2 bg-gray-800 rounded-full overflow-hidden flex">
                 <div 
-                  class="h-full rounded-full transition-all duration-1000 ease-out" 
+                  class="h-full rounded-full transition-all duration-[1500ms] ease-out" 
                   :style="{ 
-                    width: `${Math.min(getStat(stat) / 1.5, 100)}%`, 
+                    width: showStats ? `${Math.min(getStat(stat) / 1.5, 100)}%` : '0%', 
                     backgroundColor: typeColor 
                   }"
                 ></div>
@@ -144,7 +149,7 @@
               <div class="flex flex-col items-center flex-grow px-2 z-10 pointer-events-none">
                 <div class="relative mb-6 mt-2">
                   <div class="absolute inset-0 rounded-full blur-[40px] opacity-50 scale-150 pointer-events-none" :style="{ backgroundColor: typeColor }"></div>
-                  <img :src="evolutionChain[currentEvoIndex].image" :alt="evolutionChain[currentEvoIndex].name" class="w-32 h-32 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)] relative z-10" />
+                  <img :src="evolutionChain[currentEvoIndex].image" :alt="evolutionChain[currentEvoIndex].name" class="w-44 h-44 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)] relative z-10" />
                 </div>
                 <span class="text-white font-extrabold capitalize text-xl tracking-wide drop-shadow-md">{{ evolutionChain[currentEvoIndex].name }}</span>
                 <span class="text-white/60 text-[10px] font-bold tracking-widest uppercase mt-2 px-3 py-1 rounded-full border border-white/10 bg-white/5">
@@ -199,6 +204,7 @@ export default {
   data() {
     return {
       isFlipped: false,
+      showStats: false,
       activeTab: 'stats',
       description: '',
       evolutionChain: [],
@@ -304,6 +310,15 @@ export default {
     },
     toggleFlip() {
       this.isFlipped = !this.isFlipped;
+      if (this.isFlipped && this.activeTab === 'stats') {
+        // Retrasar la animación un poco para que se vea justo cuando gira
+        setTimeout(() => {
+          this.showStats = true;
+        }, 300);
+      } else {
+        // Resetear para poder volver a animar la próxima vez
+        this.showStats = false;
+      }
     },
     getStat(statName) {
       if (!this.pokemon.stats) return 0;

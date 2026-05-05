@@ -1,10 +1,19 @@
 @import "tailwindcss";
 
-/* Additional global styles can go here */
-body {
-  background-color: #f3f4f6;
+@theme {
+  --font-sans: 'Outfit', sans-serif;
 }
 
+/* Additional global styles can go here */
+body {
+  background-color: #0a0a0a;
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.03) 0%, transparent 25%);
+  background-attachment: fixed;
+}
+
+/* Base 3D styles */
 .perspective-1000 {
   perspective: 1000px;
 }
@@ -15,8 +24,52 @@ body {
 
 .backface-hidden {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+/* Holographic foil effect */
+.holo-foil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.3) 35%,
+    rgba(255, 255, 255, 0.5) 45%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 65%
+  );
+  opacity: 0;
+  mix-blend-mode: color-dodge;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+
+.group:hover .holo-foil::before {
+  opacity: 1;
+  transform: translateX(100%);
+  transition: opacity 0.4s ease, transform 0.8s ease-in-out;
+}
+
+/* Floating animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.05); }
+}
+
+.floating-pokemon {
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.group:hover .floating-pokemon {
+  transform: translateY(-10px) scale(1.1);
+}
+
